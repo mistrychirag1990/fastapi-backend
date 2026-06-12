@@ -1,61 +1,38 @@
 pipeline {
     agent any
 
-    environment {
-        APP_DIR = "/home/inventam/Desktop/Shree-Bhagwati/shree-bhagwati-be-camera-feature"
-    }
-
     stages {
-
-        stage('Pull Latest Code') {
+        stage('Checkout') {
             steps {
-                sh '''
-                cd $APP_DIR
-                git pull origin main
-                '''
+                git branch: 'main',
+                    credentialsId: 'github-ssh',
+                    url: 'git@github.com:mistrychirag1990/fastapi-backend.git'
             }
         }
 
         stage('Install Dependencies') {
             steps {
                 sh '''
-                cd $APP_DIR
-
-                source venv/bin/activate
-
+                python3 -m venv venv || true
+                . venv/bin/activate
                 pip install -r requirements.txt
                 '''
             }
         }
 
-        stage('Run Alembic Migration') {
+        stage('Run Migration') {
             steps {
                 sh '''
-                cd $APP_DIR
-
-                source venv/bin/activate
-
+                . venv/bin/activate
                 alembic upgrade head
                 '''
             }
         }
 
-        stage('Restart Application') {
+        stage('Restart App') {
             steps {
-                sh '''
-                sudo -u inventam /home/inventam/.nvm/versions/node/v22.12.0/bin/pm2 restart all
-                '''
+                sh 'echo "PM2 restart will be added later"'
             }
-        }
-    }
-
-    post {
-        success {
-            echo 'Deployment Successful'
-        }
-
-        failure {
-            echo 'Deployment Failed'
         }
     }
 }
